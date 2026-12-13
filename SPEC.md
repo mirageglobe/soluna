@@ -89,6 +89,8 @@ both `solarToLunar` and `lunarToSolar` return the same structure:
 3. subtract full lunar month lengths (regular + leap month branching) until remainder fits a month
 4. remainder + 1 = lunar day; track whether the final month was a leap instance
 
+`LUNAR_INFO` is checked against the Hong Kong Observatory tables: the golden test (`test/fixtures/hko-lunar-months.json`) compares the first day and leap flag of every lunar month 1901-2100 (2474 starts) with soluna, day by day. 1900 has no Observatory table.
+
 ### lunar → solar (reverse)
 
 1. sum all lunar year lengths from 1900 to target year
