@@ -11,6 +11,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.6.3] - 2026-12-13
+
+### Fixed
+
+- **Lunar month boundaries now match the Hong Kong Observatory for 1901-2100.** Nine `LUNAR_INFO` year words disagreed with the Observatory tables, so 14 lunar month starts were wrong. In 1933, 1954, 1956, 1978, 1996 (twice), 2057, 2089 and 2097 a new moon close to midnight put the month start one day off (for example 1996-07-15 is 五月三十, not 六月初一). In 2033 the leap month was wrong: it is 閏十一月 from 2033-12-22, not 閏七月 (the "2033 problem"), so 2033-08-25 to 2034-01-19 shift month (for example 2034-01-06 is 閏十一月十六, not 十一月十六). A golden test checks every gregorian day 1901-2100 against the first day and leap flag of every lunar month in the Observatory tables (`test/fixtures/hko-lunar-months.json`, 2474 month starts). Year and month pillars are unaffected; they follow solar terms.
+
+---
+
 ## [2.6.2] - 2026-10-11
 
 ### Changed

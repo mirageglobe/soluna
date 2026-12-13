@@ -988,3 +988,37 @@ test('Solar terms: all 24 term dates for every year 1901-2100 match the Hong Kon
   }
   assert.deepStrictEqual(wrong, []);
 });
+
+// ===== LUNAR MONTH STARTS AGAINST THE HONG KONG OBSERVATORY =====
+
+test('Lunar months: every month start and leap flag 1901-2100 matches the Hong Kong Observatory tables', () => {
+  const { years } = JSON.parse(readFileSync(new URL('./fixtures/hko-lunar-months.json', import.meta.url), 'utf8'));
+  // HKO first days, keyed by iso date, as "<month>" or "L<month>" for a leap month
+  const hko = new Map();
+  for (const [year, list] of Object.entries(years)) {
+    for (const entry of list) {
+      const [md, month] = entry.split(' ');
+      hko.set(`${year}-${md}`, month);
+    }
+  }
+  // walk every gregorian day; a day-1 in soluna must be a start in HKO and vice versa
+  const wrong = [];
+  for (let t = Date.UTC(1901, 0, 1); t <= Date.UTC(2100, 11, 31); t += 86400000) {
+    const d = new Date(t);
+    const iso = d.toISOString().slice(0, 10);
+    const { lunar } = solarToLunar(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    const ours = lunar.day === 1 ? `${lunar.isLeapMonth ? 'L' : ''}${lunar.month}` : undefined;
+    if (ours !== hko.get(iso)) wrong.push(`${iso}: soluna ${ours ?? '-'} vs hko ${hko.get(iso) ?? '-'}`);
+  }
+  assert.deepStrictEqual(wrong, []);
+});
+
+test('Lunar months: HKO-reported cases (1996-07-15 is 五月三十, 2034-01-06 is 閏十一月十六)', () => {
+  const a = solarToLunar(1996, 7, 15).lunar;
+  assert.deepStrictEqual([a.month, a.day, a.isLeapMonth], [5, 30, false]);
+  const b = solarToLunar(2034, 1, 6).lunar;
+  assert.deepStrictEqual([b.year, b.month, b.day, b.isLeapMonth], [2033, 11, 16, true]);
+  // round trip through lunarToSolar lands on the same day
+  const back = lunarToSolar(2033, 11, 16, true).solar;
+  assert.deepStrictEqual([back.year, back.month, back.day], [2034, 1, 6]);
+});
